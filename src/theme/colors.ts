@@ -12,7 +12,7 @@ export const colors = {
   gradientEnd: "#8CE28C",
 
   // Text
-  textPrimary: "#132A20", // near-black forest for headings
+  textPrimary: "#28da8d", // near-black forest for headings
   textSecondary: "#5B6F68", // muted gray-green for subtext
   textTertiary: "#94A39D",
   textInverse: "#FFFFFF",

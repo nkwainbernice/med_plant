@@ -1,4 +1,3 @@
-
 import React, { useRef, useState } from "react";
 import {
   Dimensions,
@@ -12,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -40,7 +40,7 @@ const slides: Slide[] = [
     description:
       "Explore botanical information, properties and traditional medicinal uses.",
     icon: "leaf-outline",
-    image: require("../assets/images/splash-background.jpg"),
+    image: require("../assets/images/onboarding1 (1).jpg"),
   },
   {
     id: "3",
@@ -48,7 +48,7 @@ const slides: Slide[] = [
     description:
       "Save your discoveries and come back to them whenever you want.",
     icon: "bookmark-outline",
-    image: require("./assets/images/onboarding1.jpg"),
+    image: require("../assets/images/onboarding1 (2).jpg"),
   },
 ];
 
@@ -58,11 +58,13 @@ export default function OnboardingScreen() {
 
   const goToNext = () => {
     if (currentIndex < slides.length - 1) {
-      listRef.current?.scrollToIndex({
-        index: currentIndex + 1,
+      const nextIndex = Math.min(currentIndex + 1, slides.length - 1);
+      listRef.current?.scrollToOffset({
+        offset: nextIndex * width,
         animated: true,
       });
 
+      setCurrentIndex(nextIndex);
       return;
     }
 
@@ -95,11 +97,20 @@ export default function OnboardingScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.slide}>
-            <Image
-              source={item.image}
-              style={styles.image}
-              resizeMode="cover"
-            />
+            <View style={styles.imageWrapper}>
+              <Image
+                source={item.image}
+                style={styles.image}
+                resizeMode="cover"
+              />
+
+              <LinearGradient
+                colors={["rgba(0,0,0,0)", "rgba(0,0,0,0.22)"]}
+                start={{ x: 0.5, y: 0 }}
+                end={{ x: 0.5, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+            </View>
 
             <View style={styles.content}>
               <View style={styles.iconContainer}>
@@ -178,7 +189,22 @@ const styles = StyleSheet.create({
 
   image: {
     width: "100%",
-    height: "53%",
+    height: "100%",
+  },
+
+  imageWrapper: {
+    width: "100%",
+    height: width * 0.62,
+    borderRadius: 18,
+    overflow: "hidden",
+    alignSelf: "center",
+    marginTop: 12,
+    backgroundColor: "#fff",
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
   },
 
   content: {

@@ -80,9 +80,14 @@ const SplashScreen = () => {
 
 
       <ImageBackground
-        source={require("../assets/images/splash-background.jpg")}
-        style={styles.container}
+        source={require("../assets/images/screen.jpg")}
+        style={{
+          width: "100%",
+          height: "100%",
+          flex: 1,
+        }}
         resizeMode="cover"
+        
       >
 
 
