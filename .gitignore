@@ -10,5 +10,7 @@ web-build/
 *.key
 *.mobileprovision
 *.orig.*
+.venv
 .env
 expo-env.d.ts
+git
