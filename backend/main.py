@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 
-from database import plants_collection
+from database import find_plant_by_name, plants_collection
 
 app = FastAPI(title="Medicinal Plant Recognition API")
 
@@ -27,5 +27,16 @@ def get_plant(plant_name: str):
             status_code=404,
             detail="Plant not found"
         )
+
+    return plant
+
+
+@app.get("/scan/identify")
+def identify_scan():
+    """Return the plant currently used by the scan demo."""
+    plant = find_plant_by_name("Aloe vera")
+
+    if not plant:
+        raise HTTPException(status_code=404, detail="Aloe vera is not seeded")
 
     return plant

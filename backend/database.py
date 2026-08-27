@@ -20,6 +20,13 @@ users_collection = db["users"]
 scan_history_collection = db["scan_history"]
 
 
+def find_plant_by_name(name: str):
+    return plants_collection.find_one(
+        {"name": {"$regex": f"^{name}$", "$options": "i"}},
+        {"_id": 0},
+    )
+
+
 def test_database():
     try:
         client.admin.command("ping")

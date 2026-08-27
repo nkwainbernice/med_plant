@@ -17,17 +17,19 @@ export default function ScanScreen() {
   const [captured, setCaptured] = useState(false);
   const cameraRef = useRef<CameraView>(null);
 
-  const handleCapture = () => {
-    // TODO(backend): call cameraRef.current?.takePictureAsync() and send the
-    // photo to your identify/diagnose API. For now we just simulate a result.
+  const handleCapture = async () => {
     setCaptured(true);
-    setTimeout(() => {
-      if (scanMode === "diagnose") {
-        router.replace("/diagnose/dis1");
-      } else {
-        router.replace("/plant/p1");
-      }
-    }, 700);
+
+    const photo = await cameraRef.current?.takePictureAsync({ quality: 0.8 });
+    if (scanMode === "diagnose") {
+      router.replace("/diagnose/dis1");
+      return;
+    }
+
+    router.replace({
+      pathname: "/plant/aloe-vera",
+      params: photo?.uri ? { scanImage: photo.uri } : undefined,
+    });
   };
 
   if (!permission) {

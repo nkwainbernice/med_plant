@@ -13,7 +13,7 @@ const { width } = Dimensions.get("window");
 type TabKey = "basic" | "care" | "culture";
 
 export default function PlantDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, scanImage } = useLocalSearchParams<{ id: string; scanImage?: string }>();
   const plant = getPlantById(id);
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<TabKey>("basic");
@@ -26,7 +26,7 @@ export default function PlantDetailScreen() {
     );
   }
 
-  const gallery = plant.images && plant.images.length > 0 ? plant.images : [plant.image];
+  const gallery = scanImage ? [scanImage] : plant.images && plant.images.length > 0 ? plant.images : [plant.image];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>

@@ -7,9 +7,7 @@ import {
   CommunityPost,
 } from "@/types";
 
-// NOTE: All images below are placeholder URLs (picsum.photos seeded by plant
-// name so they stay stable across reloads). Swap these for real plant photos
-// / CDN URLs once the backend is wired up.
+// Temporary catalog data used by screens that have not been connected to the API yet.
 const img = (seed: string, w = 600, h = 600) =>
   `https://picsum.photos/seed/${encodeURIComponent(seed)}/${w}/${h}`;
 
@@ -39,6 +37,32 @@ export const PLANTS: Plant[] = [
       family: "Malvaceae",
       toxicity: "Mildly toxic to pets if ingested.",
       bloomTime: "Year-round in warm climates.",
+    },
+  },
+  {
+    id: "aloe-vera",
+    commonName: "Aloe vera",
+    scientificName: "Aloe barbadensis",
+    alsoKnownAs: ["Medicinal aloe"],
+    image: "",
+    images: [],
+    category: "Succulents",
+    tag: "Trending",
+    health: "healthy",
+    description:
+      "A drought-tolerant succulent traditionally used in skin care and herbal preparations.",
+    care: {
+      water: "Let the soil dry completely, then water deeply every 2-3 weeks.",
+      sunlight: "Bright indirect light or a few hours of gentle direct sun.",
+      temperature: "13°C - 29°C. Protect from frost.",
+      fertilizer: "Use a diluted succulent fertilizer once in spring and summer.",
+      humidity: "Average indoor humidity; avoid persistently damp conditions.",
+    },
+    culture: {
+      origin: "Arabian Peninsula",
+      family: "Asphodelaceae",
+      toxicity: "Toxic to pets if ingested.",
+      bloomTime: "Occasional blooms in mature plants.",
     },
   },
   {
