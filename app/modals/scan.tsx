@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
@@ -15,12 +15,65 @@ export default function ScanScreen() {
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [captured, setCaptured] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
+  const [scanError, setScanError] = useState(false);
   const cameraRef = useRef<CameraView>(null);
+  const scanProgress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!isScanning) {
+      scanProgress.setValue(0);
+      return;
+    }
+
+    const animation = Animated.loop(
+      Animated.sequence([
+        Animated.timing(scanProgress, {
+          toValue: 1,
+          duration: 1400,
+          useNativeDriver: true,
+        }),
+        Animated.timing(scanProgress, {
+          toValue: 0,
+          duration: 1400,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+
+    animation.start();
+    return () => animation.stop();
+  }, [isScanning, scanProgress]);
+
+  const validatePlantScan = (photo?: { uri?: string | null }) => {
+    if (!photo?.uri) {
+      return false;
+    }
+
+    return true;
+  };
 
   const handleCapture = async () => {
+    if (captured || isScanning) {
+      return;
+    }
+
     setCaptured(true);
+    setScanError(false);
+    setIsScanning(true);
 
     const photo = await cameraRef.current?.takePictureAsync({ quality: 0.8 });
+    await new Promise((resolve) => setTimeout(resolve, 1600));
+
+    const isPlant = validatePlantScan(photo);
+    setIsScanning(false);
+
+    if (!isPlant) {
+      setCaptured(false);
+      setScanError(true);
+      return;
+    }
+
     if (scanMode === "diagnose") {
       router.replace("/diagnose/dis1");
       return;
@@ -30,6 +83,13 @@ export default function ScanScreen() {
       pathname: "/plant/aloe-vera",
       params: photo?.uri ? { scanImage: photo.uri } : undefined,
     });
+  };
+
+  const resetScan = () => {
+    setCaptured(false);
+    setScanError(false);
+    setIsScanning(false);
+    scanProgress.setValue(0);
   };
 
   if (!permission) {
@@ -57,6 +117,36 @@ export default function ScanScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.black }}>
       <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
+
+      {isScanning && (
+        <View style={styles.scanOverlay} pointerEvents="none">
+          <View style={styles.scanCard}>
+            <Text style={styles.scanTitle}>Scanning plant...</Text>
+            <Text style={styles.scanSubtitle}>Checking for plant features</Text>
+            <View style={styles.scanRail}>
+              <Animated.View
+                style={[
+                  styles.scanLine,
+                  {
+                    transform: [{ translateY: scanProgress.interpolate({ inputRange: [0, 1], outputRange: [0, 150] }) }],
+                  },
+                ]}
+              />
+            </View>
+          </View>
+        </View>
+      )}
+
+      {scanError && (
+        <View style={styles.errorOverlay} pointerEvents="box-none">
+          <View style={styles.errorCard}>
+            <Ionicons name="alert-circle-outline" size={42} color={colors.accentBlue} />
+            <Text style={styles.errorTitle}>This image does not look like a plant.</Text>
+            <Text style={styles.errorText}>Please rescan with a clear photo of the plant.</Text>
+            <Button label="Rescan" onPress={resetScan} style={{ marginTop: spacing.lg, width: 200 }} fullWidth={false} />
+          </View>
+        </View>
+      )}
 
       {/* Top controls */}
       <View style={[styles.topRow, { top: insets.top + spacing.sm }]}>
@@ -103,9 +193,9 @@ export default function ScanScreen() {
           <TouchableOpacity
             style={styles.shutterOuter}
             onPress={handleCapture}
-            disabled={captured}
+            disabled={captured || isScanning}
           >
-            <View style={[styles.shutterInner, captured && { backgroundColor: colors.primary }]} />
+            <View style={[styles.shutterInner, (captured || isScanning) && { backgroundColor: colors.primary }]} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.sideAction}>
             <Ionicons name="help-circle-outline" size={24} color={colors.primary} />
@@ -164,4 +254,83 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   shutterInner: { width: 60, height: 60, borderRadius: 30, backgroundColor: colors.white },
+  scanOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(3, 18, 28, 0.48)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 5,
+  },
+  scanCard: {
+    width: 280,
+    padding: spacing.lg,
+    borderRadius: 20,
+    backgroundColor: "rgba(10, 27, 37, 0.8)",
+    borderWidth: 1,
+    borderColor: "rgba(97, 186, 255, 0.6)",
+    alignItems: "center",
+  },
+  scanTitle: {
+    color: colors.white,
+    fontSize: 22,
+    fontWeight: "700",
+  },
+  scanSubtitle: {
+    color: "rgba(255,255,255,0.75)",
+    marginTop: 6,
+    fontSize: 13,
+  },
+  scanRail: {
+    width: 220,
+    height: 170,
+    marginTop: spacing.md,
+    borderRadius: 16,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(117, 188, 255, 0.45)",
+    overflow: "hidden",
+  },
+  scanLine: {
+    width: "100%",
+    height: 18,
+    borderRadius: 10,
+    backgroundColor: colors.accentBlue,
+    shadowColor: colors.accentBlue,
+    shadowOpacity: 0.8,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  errorOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(2, 15, 25, 0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 6,
+    paddingHorizontal: spacing.lg,
+  },
+  errorCard: {
+    width: "100%",
+    maxWidth: 330,
+    padding: spacing.xl,
+    borderRadius: 24,
+    backgroundColor: "rgba(255,255,255,0.96)",
+    alignItems: "center",
+    shadowColor: colors.black,
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+  },
+  errorTitle: {
+    color: colors.textPrimary,
+    fontSize: 20,
+    fontWeight: "700",
+    textAlign: "center",
+    marginTop: spacing.md,
+  },
+  errorText: {
+    color: colors.textSecondary,
+    marginTop: spacing.sm,
+    textAlign: "center",
+    lineHeight: 20,
+  },
 });

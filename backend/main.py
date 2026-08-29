@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 
-from database import find_plant_by_name, plants_collection
+g5tbfrom database import find_plant_by_name, plants_collection
 
 app = FastAPI(title="Medicinal Plant Recognition API")
 
